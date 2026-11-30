@@ -50,28 +50,28 @@ export default function MapLegend({ visibility }: Props) {
   if (!anyVisible) return null;
 
   return (
-    <div className="pointer-events-auto absolute bottom-6 right-4 z-30 flex w-[232px] flex-col gap-2">
+    <div className="pointer-events-auto absolute bottom-9 right-3 z-30 flex w-[min(232px,calc(100vw-72px))] flex-col gap-2 md:right-4">
       {/* ─── Main legend ─── */}
       <div className="panel-surface overflow-hidden rounded-2xl">
         <button
           onClick={() => setOpen((v) => !v)}
           className="flex w-full items-center justify-between px-3.5 py-2.5 transition hover:bg-white/[0.03]"
         >
-          <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-400">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-olive-300">
             Legend
           </span>
           <ChevronDown
             size={12}
-            className={`text-slate-500 transition-transform ${open ? '' : '-rotate-90'}`}
+            className={`text-olive-400 transition-transform ${open ? '' : '-rotate-90'}`}
           />
         </button>
 
         {open && (
           <div className="space-y-3.5 border-t border-white/8 px-3.5 py-3">
-            {TRANSITION_KEYS.some((key) => visibility[key]) && <section><div className="mb-2 text-[9px] uppercase tracking-wider text-slate-500">Energy transition</div>{TRANSITION_KEYS.filter((key) => visibility[key]).map((key) => <div key={key} className="mb-1 flex items-center gap-2 text-[10px] text-slate-300"><span className="h-2 w-2 rounded-full" style={{ background: TRANSITION_DATASETS[key].color }} />{TRANSITION_DATASETS[key].label}</div>)}<p className="mt-2 text-[9px] leading-relaxed text-slate-500">Dots use source coordinates. Shaded countries summarise unlocated projects; they are not facility locations. Marker size does not compare unlike capacity units.</p><Link href="/datasets" className="mt-2 block text-[10px] text-cyan-300">Dataset releases & coverage ↗</Link></section>}
+            {TRANSITION_KEYS.some((key) => visibility[key]) && <section><div className="mb-2 text-[11px] uppercase tracking-wider text-olive-400">Energy transition</div>{TRANSITION_KEYS.filter((key) => visibility[key]).map((key) => <div key={key} className="mb-1 flex items-center gap-2 text-[11px] text-olive-200"><span className="h-2 w-2 rounded-full" style={{ background: TRANSITION_DATASETS[key].color }} />{TRANSITION_DATASETS[key].label}</div>)}<p className="mt-2 text-[11px] leading-relaxed text-olive-400">Dots use source coordinates. Shaded countries summarise unlocated projects; they are not facility locations. Marker size does not compare unlike capacity units.</p><Link href="/datasets" className="mt-2 block text-[11px] text-leaf-300">Dataset releases & coverage ↗</Link></section>}
             {visibility.plants && (
               <section>
-                <div className="mb-1.5 text-[9px] font-semibold uppercase tracking-[0.22em] text-slate-500">
+                <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-olive-400">
                   Power plants
                 </div>
                 <div className="grid grid-cols-2 gap-x-3 gap-y-1">
@@ -83,7 +83,7 @@ export default function MapLegend({ visibility }: Props) {
                           className="h-2 w-2 flex-shrink-0 rounded-full"
                           style={{ background: color, boxShadow: `0 0 6px ${color}88` }}
                         />
-                        <span className="text-[10px] text-slate-400">{fuel}</span>
+                        <span className="text-[11px] text-olive-300">{fuel}</span>
                       </div>
                     );
                   })}
@@ -93,7 +93,7 @@ export default function MapLegend({ visibility }: Props) {
 
             {visibility.transmission && (
               <section>
-                <div className="mb-1.5 text-[9px] font-semibold uppercase tracking-[0.22em] text-slate-500">
+                <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-olive-400">
                   Transmission
                 </div>
                 <div className="space-y-1">
@@ -103,7 +103,7 @@ export default function MapLegend({ visibility }: Props) {
                         className="h-[2px] w-6 flex-shrink-0 rounded-full"
                         style={{ background: v.color }}
                       />
-                      <span className="text-[10px] text-slate-400">{v.label}</span>
+                      <span className="text-[11px] text-olive-300">{v.label}</span>
                     </div>
                   ))}
                 </div>
@@ -112,7 +112,7 @@ export default function MapLegend({ visibility }: Props) {
 
             {visibility.submarineCables && (
               <section>
-                <div className="mb-1.5 text-[9px] font-semibold uppercase tracking-[0.22em] text-slate-500">
+                <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-olive-400">
                   Submarine cables
                 </div>
                 <div className="flex items-center gap-2">
@@ -122,14 +122,14 @@ export default function MapLegend({ visibility }: Props) {
                       background: 'repeating-linear-gradient(90deg, #22d3ee 0 6px, transparent 6px 10px)',
                     }}
                   />
-                  <span className="text-[10px] text-slate-400">Fiber-optic</span>
+                  <span className="text-[11px] text-olive-300">Fiber-optic</span>
                 </div>
               </section>
             )}
 
             {visibility.dataCenters && (
               <section>
-                <div className="mb-1.5 text-[9px] font-semibold uppercase tracking-[0.22em] text-slate-500">
+                <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-olive-400">
                   Data centers
                 </div>
                 <div className="flex items-center gap-2">
@@ -141,15 +141,15 @@ export default function MapLegend({ visibility }: Props) {
                       boxShadow: '0 0 8px rgba(103,232,249,0.6)',
                     }}
                   />
-                  <span className="text-[10px] text-slate-400">Facility</span>
+                  <span className="text-[11px] text-olive-300">Facility</span>
                 </div>
               </section>
             )}
 
-            {TRANSITION_KEYS.some((key) => visibility[key]) && <section><div className="mb-2 text-[9px] uppercase tracking-wider text-slate-500">Energy transition</div>{TRANSITION_KEYS.filter((key) => visibility[key]).map((key) => <div key={key} className="mb-1 flex items-center gap-2 text-[10px] text-slate-300"><span className="h-2 w-2 rounded-full" style={{ background: TRANSITION_DATASETS[key].color }} />{TRANSITION_DATASETS[key].label}</div>)}<p className="mt-2 text-[9px] leading-relaxed text-slate-500">Dots use source coordinates. Shaded countries summarise unlocated projects; they are not facility locations. Marker size does not compare unlike capacity units.</p><Link href="/datasets" className="mt-2 block text-[10px] text-cyan-300">Dataset releases & coverage ↗</Link></section>}
+            {TRANSITION_KEYS.some((key) => visibility[key]) && <section><div className="mb-2 text-[11px] uppercase tracking-wider text-olive-400">Energy transition</div>{TRANSITION_KEYS.filter((key) => visibility[key]).map((key) => <div key={key} className="mb-1 flex items-center gap-2 text-[11px] text-olive-200"><span className="h-2 w-2 rounded-full" style={{ background: TRANSITION_DATASETS[key].color }} />{TRANSITION_DATASETS[key].label}</div>)}<p className="mt-2 text-[11px] leading-relaxed text-olive-400">Dots use source coordinates. Shaded countries summarise unlocated projects; they are not facility locations. Marker size does not compare unlike capacity units.</p><Link href="/datasets" className="mt-2 block text-[11px] text-leaf-300">Dataset releases & coverage ↗</Link></section>}
             {visibility.plants && (
               <section>
-                <div className="mb-2 text-[9px] font-semibold uppercase tracking-[0.22em] text-slate-500">
+                <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-olive-400">
                   Size = capacity
                 </div>
                 <div className="flex items-end gap-2">
@@ -171,14 +171,14 @@ export default function MapLegend({ visibility }: Props) {
           className="flex w-full items-center justify-between px-3.5 py-2.5 transition hover:bg-white/[0.03]"
         >
           <div className="flex items-center gap-2">
-            <Database size={10} className="text-cyan-400/80" />
-            <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-400">
+            <Database size={10} className="text-leaf-400/80" />
+            <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-olive-300">
               Data sources
             </span>
           </div>
           <ChevronDown
             size={12}
-            className={`text-slate-500 transition-transform ${sourcesOpen ? '' : '-rotate-90'}`}
+            className={`text-olive-400 transition-transform ${sourcesOpen ? '' : '-rotate-90'}`}
           />
         </button>
 
@@ -193,21 +193,21 @@ export default function MapLegend({ visibility }: Props) {
                 className="group block rounded-lg px-2 py-1.5 -mx-2 transition hover:bg-white/[0.04]"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-semibold text-slate-300 group-hover:text-cyan-300">
+                  <span className="text-[11px] font-semibold text-olive-200 group-hover:text-leaf-300">
                     {src.label}
                   </span>
-                  <span className="text-[8px] text-slate-600 group-hover:text-slate-400">↗</span>
+                  <span className="text-[11px] text-olive-400 group-hover:text-olive-300">↗</span>
                 </div>
-                <div className="mt-0.5 text-[9.5px] leading-snug text-slate-500 group-hover:text-slate-400">
+                <div className="mt-0.5 text-[11px] leading-snug text-olive-400 group-hover:text-olive-300">
                   {src.detail}
                 </div>
               </a>
             ))}
 
-            <div className="mt-2 border-t border-white/5 pt-2 text-[8.5px] leading-relaxed text-slate-600">
+            <div className="mt-2 border-t border-white/5 pt-2 text-[11px] leading-relaxed text-olive-400">
               Data compiled from open sources. Values are indicative and may
               not reflect the most recent project updates.
-              <Link href="/sources" className="mt-2 block text-cyan-300 hover:underline">Read all source notes and limitations ↗</Link>
+              <Link href="/sources" className="mt-2 block text-leaf-300 hover:underline">Read all source notes and limitations ↗</Link>
             </div>
           </div>
         )}
@@ -228,7 +228,7 @@ function SizeDot({ size, label }: { size: number; label: string }) {
           boxShadow: '0 0 8px rgba(34,211,238,0.3)',
         }}
       />
-      <span className="text-[9px] tabular-nums text-slate-500">{label}</span>
+      <span className="text-[11px] tabular-nums text-olive-400">{label}</span>
     </div>
   );
 }

@@ -6,8 +6,8 @@ import EnquiryForm from '@/components/marketing/EnquiryForm';
 export default function HomePage() {
   const contactEmail = process.env.MAPKWETU_CONTACT_EMAIL || '';
   return (
-    <main className="kw-site kw-home">
-      <SiteHeader />
+    <div className="kw-site kw-home">
+      <SiteHeader /><main id="main">
       <section className="kw-hero" aria-labelledby="hero-title">
         <div className="kw-hero-copy">
           <Link className="kw-announcement" href="/intelligence"><span>New</span> Introducing Atlas Intelligence <ArrowRight size={14} /></Link>
@@ -59,7 +59,7 @@ export default function HomePage() {
       <section className="kw-method" aria-labelledby="method-title"><div><p className="kw-eyebrow">KNOW WHAT YOU’RE LOOKING AT</p><h2 id="method-title">Good context starts<br />with honest data.</h2><Link className="kw-text-link" href="/sources">Read the source notes <ArrowUpRight size={18} /></Link></div><div className="kw-method-details"><p>The atlas brings together public datasets with different dates and levels of coverage. Its totals describe the records loaded into the map, rather than a complete current inventory of African infrastructure.</p><div><span>01</span><p><strong>Traceable sources</strong>See where each layer comes from and what it represents.</p></div><div><span>02</span><p><strong>Clear limits</strong>Nearby infrastructure does not establish connection access, available capacity, or project feasibility.</p></div><div><span>03</span><p><strong>A practical starting point</strong>Use the map to guide further research and conversations with local operators.</p></div></div></section>
 
       <section className="kw-request" id="request" aria-labelledby="request-title"><div className="kw-request-copy"><p className="kw-eyebrow">LET’S MAKE IT SPECIFIC</p><h2 id="request-title">Your next project<br />starts with<br /><span>a good question.</span></h2><p>Tell us where you’re looking, what you’re trying to understand, and what a useful result would look like.</p><div className="kw-request-process"><span><MapPin size={18} /> Choose your focus</span><span><Download size={18} /> Keep a copy of your brief</span><span><MoveUpRight size={18} /> Agree the next step</span></div></div><EnquiryForm contactEmail={contactEmail} /></section>
-      <SiteFooter />
-    </main>
+      </main><SiteFooter />
+    </div>
   );
 }

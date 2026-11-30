@@ -61,7 +61,7 @@ export default function LoadingScreen({ ready = false, onFadeComplete }: Props) 
 
   return (
     <div
-      className="pointer-events-none absolute inset-0 z-[60] flex items-center justify-center overflow-hidden bg-[#020617]"
+      className="pointer-events-none absolute inset-0 z-[60] flex items-center justify-center overflow-hidden bg-[#131411]"
       style={{
         opacity: fadingOut ? 0 : 1,
         transition: 'opacity 500ms cubic-bezier(0.4, 0, 0.2, 1)',
@@ -74,10 +74,10 @@ export default function LoadingScreen({ ready = false, onFadeComplete }: Props) 
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse at 50% 50%, rgba(34,211,238,0.08), transparent 55%),' +
+            'radial-gradient(ellipse at 50% 50%, rgba(200,222,167,0.08), transparent 55%),' +
             'radial-gradient(ellipse at 20% 30%, rgba(139,92,246,0.06), transparent 45%),' +
             'radial-gradient(ellipse at 80% 70%, rgba(250,204,21,0.05), transparent 45%),' +
-            '#020617',
+            '#131411',
         }}
       />
 
@@ -124,8 +124,8 @@ export default function LoadingScreen({ ready = false, onFadeComplete }: Props) 
           >
             <defs>
               <radialGradient id="globeCore" cx="40%" cy="40%">
-                <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.9" />
-                <stop offset="60%" stopColor="#0891b2" stopOpacity="0.5" />
+                <stop offset="0%" stopColor="#c8dea7" stopOpacity="0.9" />
+                <stop offset="60%" stopColor="#7f9a5f" stopOpacity="0.5" />
                 <stop offset="100%" stopColor="#0c4a6e" stopOpacity="0.2" />
               </radialGradient>
               <filter id="coreGlow">
@@ -137,11 +137,11 @@ export default function LoadingScreen({ ready = false, onFadeComplete }: Props) 
             <circle cx="60" cy="60" r="42" fill="url(#globeCore)" />
 
             {/* Meridians */}
-            <ellipse cx="60" cy="60" rx="42" ry="16" fill="none" stroke="rgba(103,232,249,0.4)" strokeWidth="0.6" />
-            <ellipse cx="60" cy="60" rx="42" ry="30" fill="none" stroke="rgba(103,232,249,0.3)" strokeWidth="0.5" />
-            <ellipse cx="60" cy="60" rx="16" ry="42" fill="none" stroke="rgba(103,232,249,0.4)" strokeWidth="0.6" />
-            <ellipse cx="60" cy="60" rx="30" ry="42" fill="none" stroke="rgba(103,232,249,0.3)" strokeWidth="0.5" />
-            <circle cx="60" cy="60" r="42" fill="none" stroke="rgba(103,232,249,0.6)" strokeWidth="0.8" />
+            <ellipse cx="60" cy="60" rx="42" ry="16" fill="none" stroke="rgba(217,237,178,0.4)" strokeWidth="0.6" />
+            <ellipse cx="60" cy="60" rx="42" ry="30" fill="none" stroke="rgba(217,237,178,0.3)" strokeWidth="0.5" />
+            <ellipse cx="60" cy="60" rx="16" ry="42" fill="none" stroke="rgba(217,237,178,0.4)" strokeWidth="0.6" />
+            <ellipse cx="60" cy="60" rx="30" ry="42" fill="none" stroke="rgba(217,237,178,0.3)" strokeWidth="0.5" />
+            <circle cx="60" cy="60" r="42" fill="none" stroke="rgba(217,237,178,0.6)" strokeWidth="0.8" />
 
             {/* Africa silhouette overlay — stylized */}
             <path
@@ -155,11 +155,11 @@ export default function LoadingScreen({ ready = false, onFadeComplete }: Props) 
         </div>
 
         {/* Brand */}
-        <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.4em] text-slate-500">
+        <div className="mb-1 text-[11px] font-semibold uppercase tracking-[0.4em] text-olive-400">
           MapKwetu
         </div>
-        <div className="mb-8 bg-gradient-to-r from-cyan-300 via-white to-violet-300 bg-clip-text text-[22px] font-light tracking-tight text-transparent">
-          Lighting up the continent
+        <div className="mb-8 bg-gradient-to-r from-leaf-300 via-white to-leaf-300 bg-clip-text text-[22px] font-light tracking-tight text-transparent">
+          Loading public map layers
         </div>
 
         {/* Dynamic layer label */}
@@ -185,7 +185,7 @@ export default function LoadingScreen({ ready = false, onFadeComplete }: Props) 
         {/* Slim progress bar */}
         <div className="mt-6 h-[1.5px] w-48 overflow-hidden rounded-full bg-white/5">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-sky-300 to-violet-400"
+            className="h-full rounded-full bg-gradient-to-r from-leaf-400 via-leaf-300 to-leaf-400"
             style={{ animation: 'slideProgress 1.4s ease-in-out infinite' }}
           />
         </div>

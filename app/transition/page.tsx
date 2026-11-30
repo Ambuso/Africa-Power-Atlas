@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function TransitionPage() {
-  return <main className="kw-site"><SiteHeader /><TransitionWorkspace /><SiteFooter /></main>;
+  return <div className="kw-site"><SiteHeader /><main id="main"><TransitionWorkspace /></main><SiteFooter /></div>;
 }

@@ -4,7 +4,7 @@
 
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BarChart3, ChevronRight, Leaf, TrendingUp, X } from 'lucide-react';
 import type { CountryStat, FuelStat } from '@/lib/types';
 import { colorForFuel } from '@/components/map/fuelColors';
@@ -30,6 +30,9 @@ export default function StatsPanel({
   selectedCountries = [],
 }: Props) {
   const [open, setOpen] = useState(true);
+  useEffect(() => {
+    if (window.matchMedia('(max-width: 767px)').matches) setOpen(false);
+  }, []);
 
   const top = useMemo(() => countryStats.slice(0, 8), [countryStats]);
 
@@ -61,32 +64,37 @@ export default function StatsPanel({
   return (
     <>
       <button
+        type="button"
+        aria-expanded={open}
+        aria-controls="atlas-stats-panel"
         onClick={() => setOpen(true)}
-        className={`absolute right-4 top-20 z-30 flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-slate-950/85 text-slate-300 shadow-lg backdrop-blur-md transition hover:border-white/20 hover:text-white ${
+        className={`absolute right-3 top-[68px] z-30 flex h-10 w-10 md:right-4 items-center justify-center rounded-2xl border border-white/10 bg-olive-950/85 text-olive-200 shadow-lg backdrop-blur-md transition hover:border-white/20 hover:text-white ${
           open ? 'pointer-events-none opacity-0' : 'opacity-100'
         }`}
-        aria-label="Open analytics"
+        aria-label="Open summary panel"
       >
-        <BarChart3 size={16} />
+        <BarChart3 size={16} aria-hidden="true" />
       </button>
 
       <aside
-        className={`absolute right-4 top-20 z-20 hidden w-[300px] flex-col overflow-hidden rounded-[22px] panel-surface transition-all duration-300 md:flex ${
+        id="atlas-stats-panel"
+        aria-label="Plant record summary"
+        className={`absolute right-3 top-[68px] z-20 flex max-h-[calc(100%-196px)] w-[min(300px,calc(100vw-24px))] flex-col overflow-y-auto rounded-[22px] panel-surface transition-all duration-300 md:right-4 ${
           open ? 'translate-x-0 opacity-100' : 'pointer-events-none translate-x-4 opacity-0'
         }`}
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/8 px-4 py-3.5">
           <div className="flex items-center gap-2">
-            <BarChart3 size={14} className="text-violet-400" />
-            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-300">
-              Analytics
+            <BarChart3 size={14} className="text-leaf-400" />
+            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-olive-200">
+              Plant records
             </span>
           </div>
           <button
             onClick={() => setOpen(false)}
-            className="flex h-6 w-6 items-center justify-center rounded-full text-slate-500 transition hover:bg-white/10 hover:text-white"
-            aria-label="Close"
+            className="flex h-6 w-6 items-center justify-center rounded-full text-olive-400 transition hover:bg-white/10 hover:text-white"
+            aria-label="Close summary panel"
           >
             <X size={12} />
           </button>
@@ -95,18 +103,18 @@ export default function StatsPanel({
         {/* Headline metrics */}
         <div className="grid grid-cols-2 gap-2 border-b border-white/8 px-4 py-3">
           <div className="rounded-xl bg-white/[0.04] px-3 py-2.5">
-            <div className="flex items-center gap-1.5 text-[9.5px] uppercase tracking-wider text-slate-500">
+            <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-olive-400">
               <TrendingUp size={10} />
-              Total
+              Reported
             </div>
-            <p className="mt-1 text-[18px] font-bold tabular-nums text-cyan-300">
-              {totalGW} <span className="text-[11px] font-semibold text-cyan-400/60">GW</span>
+            <p className="mt-1 text-[18px] font-bold tabular-nums text-leaf-300">
+              {totalGW} <span className="text-[11px] font-semibold text-leaf-400/60">GW</span>
             </p>
           </div>
           <div className="rounded-xl bg-white/[0.04] px-3 py-2.5">
-            <div className="flex items-center gap-1.5 text-[9.5px] uppercase tracking-wider text-slate-500">
+            <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-olive-400">
               <Leaf size={10} />
-              Renewable
+              Renewable share
             </div>
             <p className="mt-1 text-[18px] font-bold tabular-nums text-emerald-300">
               {renewableShare.toFixed(0)}
@@ -118,10 +126,10 @@ export default function StatsPanel({
         {/* Top countries */}
         <div className="border-b border-white/8 px-4 py-3">
           <div className="mb-2.5 flex items-center justify-between">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-olive-400">
               Top countries
             </span>
-            <span className="text-[9.5px] tabular-nums text-slate-600">by GW</span>
+            <span className="text-[11px] tabular-nums text-olive-400">by GW</span>
           </div>
 
           <div className="space-y-2">
@@ -136,32 +144,32 @@ export default function StatsPanel({
                   key={stat.country}
                   onClick={() => onCountryClick?.(iso2 || stat.country)}
                   className={`flex w-full flex-col gap-1 rounded-lg px-1 py-1 text-left transition ${
-                    isSelected ? 'bg-cyan-500/8 ring-1 ring-cyan-400/20' : 'hover:bg-white/[0.03]'
+                    isSelected ? 'bg-leaf-500/8 ring-1 ring-leaf-400/20' : 'hover:bg-white/[0.03]'
                   }`}
                 >
                   <div className="flex items-center gap-2">
                     <span className="text-sm leading-none">{flagFor(stat.iso3 ?? stat.country)}</span>
-                    <span className="flex-1 truncate text-[11.5px] font-medium text-slate-200">
+                    <span className="flex-1 truncate text-[11.5px] font-medium text-olive-100">
                       {displayName}
                     </span>
-                    <span className="text-[10px] font-semibold tabular-nums text-slate-300">
+                    <span className="text-[11px] font-semibold tabular-nums text-olive-200">
                       {stat.gw.toFixed(1)}
                     </span>
-                    <span className="w-6 text-right text-[9.5px] font-semibold tabular-nums text-slate-500">
+                    <span className="w-6 text-right text-[11px] font-semibold tabular-nums text-olive-400">
                       GW
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <div className="h-[4px] flex-1 overflow-hidden rounded-full bg-white/5">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-sky-400 transition-all"
+                        className="h-full rounded-full bg-gradient-to-r from-leaf-500 to-leaf-400 transition-all"
                         style={{
                           width: `${pct}%`,
-                          boxShadow: isSelected ? '0 0 6px rgba(34,211,238,0.6)' : 'none',
+                          boxShadow: isSelected ? '0 0 6px rgba(200,222,167,0.6)' : 'none',
                         }}
                       />
                     </div>
-                    <span className="w-10 text-right text-[9.5px] tabular-nums text-slate-600">
+                    <span className="w-10 text-right text-[11px] tabular-nums text-olive-400">
                       {stat.plantCount}
                     </span>
                   </div>
@@ -174,10 +182,10 @@ export default function StatsPanel({
         {/* Fuel mix compact */}
         <div className="px-4 py-3">
           <div className="mb-2.5 flex items-center justify-between">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-olive-400">
               Fuel mix
             </span>
-            <span className="text-[9.5px] tabular-nums text-slate-600">% of capacity</span>
+            <span className="text-[11px] tabular-nums text-olive-400">% of capacity</span>
           </div>
 
           {/* Stacked bar */}
@@ -202,8 +210,8 @@ export default function StatsPanel({
                   className="h-2 w-2 flex-shrink-0 rounded-full"
                   style={{ background: colorForFuel(s.fuel) }}
                 />
-                <span className="flex-1 truncate text-[10.5px] text-slate-400">{s.fuel}</span>
-                <span className="text-[10px] font-semibold tabular-nums text-slate-500">
+                <span className="flex-1 truncate text-[11px] text-olive-300">{s.fuel}</span>
+                <span className="text-[11px] font-semibold tabular-nums text-olive-400">
                   {(s.percentage ?? 0).toFixed(0)}%
                 </span>
               </div>

@@ -25,28 +25,29 @@ const GLYPHS_URL = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf'
 /* ─────────── palette ─────────── */
 
 const DARK = {
-  space: '#020617',
-  ocean: '#040b1a',
-  land: '#15233d',
-  coast: 'rgba(125, 211, 252, 0.35)',
-  coastGlow: 'rgba(56, 189, 248, 0.18)',
-  lake: '#06142b',
-  river: 'rgba(56, 130, 200, 0.45)',
-  border: 'rgba(148, 163, 184, 0.22)',
-  landcoverGrass: '#132440',
-  landcoverWood: '#12263f',
-  landcoverSand: '#1a2640',
-  landcoverIce: '#1e2a44',
-  urban: '#1c2b48',
-  water: '#06142b',
-  waterway: '#0d2445',
-  boundary: 'rgba(148, 163, 184, 0.3)',
-  boundarySub: 'rgba(148, 163, 184, 0.14)',
-  road: 'rgba(100, 116, 139, 0.3)',
-  roadMajor: 'rgba(148, 163, 184, 0.38)',
-  label: 'rgba(148, 163, 184, 0.75)',
-  labelWater: 'rgba(96, 150, 210, 0.6)',
-  halo: 'rgba(2, 6, 23, 0.9)',
+  // MapKwetu olive-charcoal cartography (matches tokens.css)
+  space: '#0f110d',
+  ocean: '#141712',
+  land: '#262c22',
+  coast: 'rgba(200, 222, 167, 0.32)',
+  coastGlow: 'rgba(200, 222, 167, 0.12)',
+  lake: '#151b17',
+  river: 'rgba(150, 182, 165, 0.42)',
+  border: 'rgba(214, 222, 200, 0.22)',
+  landcoverGrass: '#252d21',
+  landcoverWood: '#232b20',
+  landcoverSand: '#2b2d23',
+  landcoverIce: '#2e3229',
+  urban: '#2d3327',
+  water: '#151b17',
+  waterway: '#1c241e',
+  boundary: 'rgba(214, 222, 200, 0.3)',
+  boundarySub: 'rgba(214, 222, 200, 0.14)',
+  road: 'rgba(180, 190, 165, 0.26)',
+  roadMajor: 'rgba(214, 222, 200, 0.36)',
+  label: 'rgba(214, 222, 200, 0.78)',
+  labelWater: 'rgba(160, 192, 172, 0.62)',
+  halo: 'rgba(15, 17, 13, 0.9)',
 };
 
 /* ─────────── sources ─────────── */
@@ -292,7 +293,7 @@ function naturalEarthBase(withRelief: boolean): {
       paint: { 'fill-color': DARK.land, 'fill-antialias': false },
     },
     ...(withRelief
-      ? [hillshadeLayer('rgba(0, 2, 10, 0.85)', 'rgba(160, 200, 245, 0.22)', 0.75)]
+      ? [hillshadeLayer('rgba(0, 0, 0, 0.8)', 'rgba(220, 235, 200, 0.16)', 0.75)]
       : []),
     // Re-cover the sea so DEM bathymetry doesn't shade the ocean.
     { id: 'ne-ocean', type: 'fill', source: 'ne-ocean', paint: { 'fill-color': DARK.ocean, 'fill-antialias': false } },
@@ -491,7 +492,7 @@ export const MAP_THEMES: Record<MapThemeKey, MapThemeEntry> = {
 };
 
 export const MAP_THEME_META: Record<MapThemeKey, MapThemeMetaEntry> = {
-  dark: { label: 'Dark', description: 'Terrain relief, whole world', accent: '#22d3ee' },
+  dark: { label: 'Dark', description: 'Terrain relief, whole world', accent: '#c8dea7' },
   light: { label: 'Light', description: 'Cartographic', accent: '#0ea5e9' },
   streets: { label: 'Streets', description: 'Roads & detail', accent: '#f59e0b' },
   hybrid: { label: 'Hybrid', description: 'Imagery + borders', accent: '#10b981' },
