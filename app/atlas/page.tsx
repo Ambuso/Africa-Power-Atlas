@@ -1,4 +1,3 @@
-/* ==================== app/page.tsx ==================== */
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -6,6 +5,7 @@ import dynamic from 'next/dynamic';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { isTransitionDataset } from '@/lib/transition';
 
+import { SiteHeader } from '@/components/marketing/SiteHeader';
 import LayerPanel from '@/components/sidebar/LayerPanel';
 import TopBar from '@/components/topbar/TopBar';
 import MapLegend from '@/components/map/MapLegend';
@@ -26,7 +26,7 @@ const MapCanvas = dynamic(() => import('@/components/map/MapCanvas'), {
   loading: () => null,
 });
 
-export default function HomePage() {
+export default function AtlasPage() {
   /* ─── data ─── */
   const [data, setData] = useState<Partial<MapDataBundle> | null>(null);
   const [retryKey, setRetryKey] = useState(0);
@@ -174,7 +174,10 @@ export default function HomePage() {
   const readyForFadeOut = !loading && mapReady;
 
   return (
-    <main className="relative h-screen w-screen overflow-hidden bg-[#070912] text-white">
+    <div className="mk-atlas flex h-[100dvh] w-full flex-col overflow-hidden bg-[var(--mk-bg)] text-white">
+    <SiteHeader variant="app" />
+    <main id="main" className="relative min-h-0 flex-1 overflow-hidden">
+      <h1 className="kw-sr-only">MapKwetu infrastructure atlas</h1>
       {/* Map always mounts immediately so it can start fetching tiles
           behind the loading screen */}
       <MapCanvas
@@ -245,19 +248,19 @@ export default function HomePage() {
       <MapLegend visibility={visibleLayers} />
 
       {loadError && (
-        <div className="absolute bottom-6 left-1/2 z-50 w-[min(92vw,520px)] -translate-x-1/2 rounded-[22px] border border-red-500/25 bg-slate-950/95 p-5 shadow-2xl backdrop-blur-xl animate-fade-in-up">
+        <div className="absolute bottom-6 left-1/2 z-50 w-[min(92vw,520px)] -translate-x-1/2 rounded-[22px] border border-red-500/25 bg-olive-950/95 p-5 shadow-2xl backdrop-blur-xl animate-fade-in-up">
           <div className="mb-3 flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-red-500/10 text-red-300">
               <AlertTriangle className="h-5 w-5" />
             </div>
             <div>
               <div className="text-sm font-semibold text-red-300">Data load failed</div>
-              <div className="text-xs text-slate-400">
+              <div className="text-xs text-olive-300">
                 Some layers could not load. Available layers remain visible.
               </div>
             </div>
           </div>
-          <p className="mb-4 text-sm leading-6 text-slate-300">{loadError}</p>
+          <p className="mb-4 text-sm leading-6 text-olive-200">{loadError}</p>
           <button
             onClick={load}
             className="inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/10"
@@ -268,5 +271,6 @@ export default function HomePage() {
         </div>
       )}
     </main>
+    </div>
   );
 }

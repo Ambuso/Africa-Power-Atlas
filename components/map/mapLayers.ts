@@ -407,10 +407,10 @@ export function maybeApplyAtmosphere(map: MapLibreMap) {
 
     if (typeof (map as any).setFog === 'function') {
       (map as any).setFog({
-        color: 'rgba(15, 23, 42, 0.6)',
+        color: 'rgba(24, 26, 22, 0.6)',
         'horizon-blend': 0.15,
-        'high-color': 'rgba(30, 40, 60, 0.7)',
-        'space-color': 'rgba(2, 6, 23, 0.95)',
+        'high-color': 'rgba(44, 53, 39, 0.7)',
+        'space-color': 'rgba(15, 17, 13, 0.95)',
         'star-intensity': 0.12,
       });
     }

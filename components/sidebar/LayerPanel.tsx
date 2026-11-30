@@ -10,7 +10,7 @@
 
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { TRANSITION_DATASETS, TRANSITION_KEYS, STATUS_LABELS } from '@/lib/transition';
 import {
@@ -51,13 +51,13 @@ const LAYER_ITEMS: {
   icon: React.ReactNode;
   color: string;
 }[] = [
-  { key: 'plants',          label: 'Power plants',     description: 'Generation sites',       icon: <Zap size={13} />,        color: '#facc15' },
-  { key: 'transmission',    label: 'Transmission',     description: 'High-voltage grid',      icon: <Activity size={13} />,   color: '#38bdf8' },
-  { key: 'substations',     label: 'Substations',      description: 'Grid nodes',             icon: <Radio size={13} />,      color: '#e0f2fe' },
-  { key: 'dataCenters',     label: 'Data centers',     description: 'Digital infrastructure', icon: <Layers size={13} />,     color: '#67e8f9' },
-  { key: 'submarineCables', label: 'Submarine cables', description: 'Subsea fiber',           icon: <Waves size={13} />,      color: '#22d3ee' },
-  { key: 'plannedUpgrades', label: 'Planned upgrades', description: 'Announced projects',     icon: <TrendingUp size={13} />, color: '#fbbf24' },
-  { key: 'waterStress',     label: 'Water stress',     description: 'WRI baseline stress',    icon: <CloudRain size={13} />,  color: '#3b82f6' },
+  { key: 'plants',          label: 'Power plants',     description: 'WRI plant records',      icon: <Zap size={13} />,        color: '#facc15' },
+  { key: 'transmission',    label: 'Transmission',     description: 'World Bank grid map, 2017', icon: <Activity size={13} />,   color: '#38bdf8' },
+  { key: 'substations',     label: 'Substations',      description: 'OpenStreetMap, incomplete', icon: <Radio size={13} />,      color: '#e0f2fe' },
+  { key: 'dataCenters',     label: 'Data centres',     description: 'OSM and a curated list', icon: <Layers size={13} />,     color: '#67e8f9' },
+  { key: 'submarineCables', label: 'Submarine cables', description: 'TeleGeography routes',   icon: <Waves size={13} />,      color: '#22d3ee' },
+  { key: 'plannedUpgrades', label: 'Planned upgrades', description: 'Lines with a planned status', icon: <TrendingUp size={13} />, color: '#fbbf24' },
+  { key: 'waterStress',     label: 'Water stress',     description: 'WRI Aqueduct, by country', icon: <CloudRain size={13} />,  color: '#3b82f6' },
 ];
 
 const BOUNDARY_ITEMS: {
@@ -92,6 +92,10 @@ export default function LayerPanel({
   onTransitionStatusChange,
 }: Props) {
   const [open, setOpen] = useState(true);
+  // On phones the panel would cover the whole map, so start closed there.
+  useEffect(() => {
+    if (window.matchMedia('(max-width: 767px)').matches) setOpen(false);
+  }, []);
   const [expanded, setExpanded] = useState<Record<SectionKey, boolean>>({
     layers: true,
     boundaries: true,
@@ -124,17 +128,23 @@ export default function LayerPanel({
     <>
       {/* Floating open button */}
       <button
+        type="button"
+        aria-expanded={open}
+        aria-controls="atlas-layer-panel"
         onClick={() => setOpen(true)}
-        className={`absolute left-4 top-20 z-30 flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-slate-950/85 text-slate-300 shadow-lg backdrop-blur-md transition hover:border-white/20 hover:text-white ${
+        className={`absolute left-3 top-[68px] z-30 flex h-10 items-center gap-2 px-3 text-[12px] font-medium md:left-4 justify-center rounded-2xl border border-white/10 bg-olive-950/85 text-olive-200 shadow-lg backdrop-blur-md transition hover:border-white/20 hover:text-white ${
           open ? 'pointer-events-none opacity-0' : 'opacity-100'
         }`}
-        aria-label="Open panel"
+        aria-label="Open layers panel"
       >
-        <SlidersHorizontal size={16} />
+        <SlidersHorizontal size={16} aria-hidden="true" />
+        <span>Layers</span>
       </button>
 
       <aside
-        className={`absolute left-4 top-20 z-20 flex max-h-[calc(100vh-104px)] w-[300px] flex-col overflow-hidden rounded-[22px] panel-surface transition-all duration-300 ${
+        id="atlas-layer-panel"
+        aria-label="Map layers and filters"
+        className={`absolute left-3 top-[68px] z-20 flex max-h-[calc(100%-236px)] md:max-h-[calc(100%-236px)] w-[min(300px,calc(100vw-24px))] flex-col md:left-4 overflow-hidden rounded-[22px] panel-surface transition-all duration-300 ${
           open ? 'translate-x-0 opacity-100' : 'pointer-events-none -translate-x-4 opacity-0'
         }`}
       >
@@ -142,27 +152,27 @@ export default function LayerPanel({
         <div className="flex-shrink-0 border-b border-white/8 px-4 py-3.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Globe size={14} className="text-cyan-400" />
-              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-300">
-                Control panel
+              <Globe size={14} className="text-leaf-400" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-olive-200">
+                Layers & filters
               </span>
             </div>
             <button
               onClick={() => setOpen(false)}
-              className="flex h-6 w-6 items-center justify-center rounded-full text-slate-500 transition hover:bg-white/10 hover:text-white"
-              aria-label="Close panel"
+              className="flex h-6 w-6 items-center justify-center rounded-full text-olive-400 transition hover:bg-white/10 hover:text-white"
+              aria-label="Close layers panel"
             >
               <X size={12} />
             </button>
           </div>
 
           <div className="mt-3 grid grid-cols-3 gap-2">
-            <StatCard label="Capacity" value={`${totalGW} GW`}  accent="text-cyan-400" />
-            <StatCard label="Plants"   value={totalPlants.toLocaleString()} accent="text-violet-400" />
+            <StatCard label="GW" value={totalGW} accent="text-leaf-200" />
+            <StatCard label="Records" value={totalPlants.toLocaleString()} accent="text-olive-50" />
             <StatCard
-              label={totalPlants > 0 ? `Visible · ${visiblePct}%` : 'Visible'}
+              label="Shown"
               value={visiblePlantCount.toLocaleString()}
-              accent="text-emerald-400"
+              accent="text-olive-50"
             />
           </div>
         </div>
@@ -192,10 +202,10 @@ export default function LayerPanel({
           </Section>
 
           <div className="border-b border-white/6 px-2.5 pb-3 pt-3">
-            <div className="mb-2 flex items-center justify-between px-1.5"><span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-300">Energy transition</span><Link href="/transition" className="text-[10px] text-slate-400 hover:text-white">Workspace ↗</Link></div>
+            <div className="mb-2 flex items-center justify-between px-1.5"><span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-olive-400">Energy transition</span><Link href="/transition" className="text-[11px] text-leaf-300 underline-offset-4 hover:text-white hover:underline">Open workspace</Link></div>
             {TRANSITION_KEYS.map((key) => <LayerRow key={key} active={visibility[key]} label={TRANSITION_DATASETS[key].label} description={key === 'emissions' ? '2025 estimates · CO₂e' : 'Source-linked project records'} icon={<Zap size={13} />} color={TRANSITION_DATASETS[key].color} onClick={() => onVisibilityChange(key)} />)}
-            <label className="mx-2 mt-3 block text-[10px] text-slate-400">Project status<select value={transitionStatus} onChange={(event) => onTransitionStatusChange(event.target.value)} className="mt-1 w-full rounded border border-white/10 bg-slate-900 px-2 py-2 text-[11px] text-slate-200"><option value="all">All transition stages</option>{Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-            <p className="px-2 pt-2 text-[9px] leading-relaxed text-slate-500">Transition layers are separate from the plant totals above. Country shading represents records with unpublished facility locations.</p>
+            <label className="mx-2 mt-3 block text-[11px] text-olive-300">Project status<select value={transitionStatus} onChange={(event) => onTransitionStatusChange(event.target.value)} className="mt-1 w-full rounded border border-white/10 bg-olive-900 px-2 py-2 text-[11px] text-olive-100"><option value="all">All transition stages</option>{Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+            <p className="px-2 pt-2 text-[11px] leading-relaxed text-olive-300">Transition layers are separate from the plant totals above. Country shading represents records with unpublished facility locations.</p>
           </div>
 
           {/* Boundaries & labels */}
@@ -230,7 +240,7 @@ export default function LayerPanel({
               hasFilter ? (
                 <button
                   onClick={onResetFuelFilter}
-                  className="inline-flex items-center gap-1 rounded-full bg-white/6 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-slate-300 hover:bg-white/10"
+                  className="inline-flex items-center gap-1 rounded-full bg-white/6 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-olive-200 hover:bg-white/10"
                 >
                   <RotateCcw size={9} />
                   Reset
@@ -245,7 +255,7 @@ export default function LayerPanel({
                 className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-xs font-medium transition ${
                   renewableOnly
                     ? 'border-emerald-400/40 bg-emerald-400/8 text-emerald-300'
-                    : 'border-white/8 bg-white/[0.02] text-slate-400 hover:border-white/16 hover:text-slate-200'
+                    : 'border-white/8 bg-white/[0.02] text-olive-300 hover:border-white/16 hover:text-olive-100'
                 }`}
               >
                 <span className="flex items-center gap-2">
@@ -258,7 +268,7 @@ export default function LayerPanel({
                   }`}
                 >
                   <span
-                    className={`block h-3 w-3 rounded-full bg-slate-950 shadow transition-transform ${
+                    className={`block h-3 w-3 rounded-full bg-olive-950 shadow transition-transform ${
                       renewableOnly ? 'translate-x-3.5' : 'translate-x-0.5'
                     }`}
                     style={{ marginTop: 2 }}
@@ -272,16 +282,17 @@ export default function LayerPanel({
                   <input
                     type="text"
                     placeholder="Filter fuel type…"
+                    aria-label="Filter fuel types"
                     value={fuelSearch}
                     onChange={(e) => setFuelSearch(e.target.value)}
-                    className="w-full rounded-lg border border-white/8 bg-white/[0.03] px-3 py-1.5 text-xs text-slate-200 placeholder:text-slate-600 focus:border-cyan-400/40 focus:bg-white/[0.05] focus:outline-none"
+                    className="w-full rounded-lg border border-white/8 bg-white/[0.03] px-3 py-1.5 text-xs text-olive-100 placeholder:text-olive-400 focus:border-leaf-400/40 focus:bg-white/[0.05] focus:outline-none"
                   />
                 </div>
               )}
 
               {/* Fuel stats bars */}
               {filteredTechStats.length === 0 ? (
-                <p className="px-1 py-2 text-[11px] text-slate-500">No matching fuel types.</p>
+                <p className="px-1 py-2 text-[11px] text-olive-400">No matching fuel types.</p>
               ) : (
                 <div className="space-y-1">
                   {filteredTechStats.map((stat) => {
@@ -294,7 +305,7 @@ export default function LayerPanel({
                         onClick={() => onToggleFuel(stat.fuel)}
                         className={`group relative flex w-full flex-col gap-1 rounded-lg px-2.5 py-1.5 text-left transition ${
                           active
-                            ? 'bg-white/8 ring-1 ring-cyan-400/30'
+                            ? 'bg-white/8 ring-1 ring-leaf-400/30'
                             : 'hover:bg-white/[0.035]'
                         }`}
                       >
@@ -309,15 +320,15 @@ export default function LayerPanel({
                           />
                           <span
                             className={`flex-1 truncate text-[11.5px] font-medium ${
-                              active ? 'text-white' : 'text-slate-300'
+                              active ? 'text-white' : 'text-olive-200'
                             }`}
                           >
                             {stat.fuel}
                           </span>
-                          <span className="text-[10px] tabular-nums text-slate-500">
+                          <span className="text-[11px] tabular-nums text-olive-400">
                             {stat.count.toLocaleString()}
                           </span>
-                          <span className="min-w-[42px] text-right text-[10px] font-semibold tabular-nums text-slate-400">
+                          <span className="min-w-[42px] text-right text-[11px] font-semibold tabular-nums text-olive-300">
                             {(stat.gw ?? 0).toFixed(1)} GW
                           </span>
                         </div>
@@ -359,16 +370,16 @@ export default function LayerPanel({
                     onClick={() => onThemeChange(key)}
                     className={`group relative overflow-hidden rounded-xl border p-0 text-left transition ${
                       active
-                        ? 'border-cyan-500/50 ring-1 ring-cyan-400/40'
+                        ? 'border-leaf-500/50 ring-1 ring-leaf-400/40'
                         : 'border-white/8 hover:border-white/20'
                     }`}
                   >
                     <ThemeSwatch themeKey={key} />
-                    <div className="flex flex-col gap-0.5 border-t border-white/5 bg-slate-950/75 px-2.5 py-1.5">
+                    <div className="flex flex-col gap-0.5 border-t border-white/5 bg-olive-950/75 px-2.5 py-1.5">
                       <div className="flex items-center justify-between">
                         <span
                           className={`text-[11px] font-semibold ${
-                            active ? 'text-cyan-200' : 'text-slate-200'
+                            active ? 'text-leaf-200' : 'text-olive-100'
                           }`}
                         >
                           {meta.label}
@@ -383,7 +394,7 @@ export default function LayerPanel({
                           />
                         )}
                       </div>
-                      <span className="truncate text-[9px] uppercase tracking-wider text-slate-500">
+                      <span className="truncate text-[11px] uppercase tracking-wider text-olive-400">
                         {meta.description}
                       </span>
                     </div>
@@ -397,10 +408,10 @@ export default function LayerPanel({
         {/* Footer */}
         <div className="flex-shrink-0 border-t border-white/6 px-4 py-2.5">
           <div className="flex items-center justify-between">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-olive-400">
               MapKwetu
             </p>
-            <span className="text-[9px] tabular-nums text-slate-600">v1.0</span>
+            <span className="text-[11px] tabular-nums text-olive-400">v1.0</span>
           </div>
         </div>
       </aside>
@@ -422,7 +433,7 @@ function StatCard({
   return (
     <div className="rounded-xl bg-white/[0.04] px-2 py-2 text-center">
       <p className={`text-[13px] font-bold tabular-nums ${accent}`}>{value}</p>
-      <p className="mt-0.5 truncate text-[9.5px] uppercase tracking-wider text-slate-500">
+      <p className="mt-0.5 truncate text-[11px] uppercase tracking-wider text-olive-400">
         {label}
       </p>
     </div>
@@ -446,11 +457,13 @@ function LayerRow({
 }) {
   return (
     <button
+      type="button"
+      aria-pressed={active}
       onClick={onClick}
       className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition ${
         active
           ? 'bg-white/[0.04] text-white'
-          : 'text-slate-500 hover:bg-white/[0.025] hover:text-slate-300'
+          : 'text-olive-400 hover:bg-white/[0.025] hover:text-olive-200'
       }`}
     >
       <span
@@ -464,7 +477,7 @@ function LayerRow({
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[12px] font-medium">{label}</span>
-        <span className="block truncate text-[10px] text-slate-500">{description}</span>
+        <span className="block truncate text-[11px] text-olive-300">{description}</span>
       </span>
       <span
         className={`h-1.5 w-1.5 flex-shrink-0 rounded-full transition-opacity ${
@@ -506,15 +519,15 @@ function Section({
         }}
         className="flex w-full cursor-pointer items-center justify-between px-4 py-2.5 text-left transition hover:bg-white/[0.02] focus:outline-none focus-visible:bg-white/[0.03]"
       >
-        <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-olive-400">
           {label}
         </span>
         <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
           {action}
           {expanded ? (
-            <ChevronDown size={12} className="text-slate-600" />
+            <ChevronDown size={12} className="text-olive-400" />
           ) : (
-            <ChevronRight size={12} className="text-slate-600" />
+            <ChevronRight size={12} className="text-olive-400" />
           )}
         </div>
       </div>

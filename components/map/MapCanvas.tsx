@@ -163,6 +163,8 @@ export default function MapCanvas({
   }, [onMapReady]);
 
   const [popup, setPopup] = useState<PopupData | null>(null);
+  /** Set when the browser cannot create a WebGL context (hardware acceleration off, old GPU). */
+  const [mapUnavailable, setMapUnavailable] = useState(false);
   const [transitionPopup, setTransitionPopup] = useState<TransitionProperties | null>(null);
 
   /* ─ filtering ─ */
@@ -564,19 +566,28 @@ export default function MapCanvas({
 
     const activeTheme = getThemeConfig(theme);
 
-    const map = new maplibregl.Map({
-      container: containerRef.current,
-      style: activeTheme.style as any,
-      center: [20, 3],
-      zoom: 2.9,
-      minZoom: 1.2,
-      maxZoom: 18,
-      pitch: 0,
-      bearing: 0,
-      attributionControl: false,
-      fadeDuration: 180,
-      renderWorldCopies: false,
-    });
+    let map: maplibregl.Map;
+    try {
+      map = new maplibregl.Map({
+        container: containerRef.current,
+        style: activeTheme.style as any,
+        center: [20, 3],
+        zoom: 2.9,
+        minZoom: 1.2,
+        maxZoom: 18,
+        pitch: 0,
+        bearing: 0,
+        attributionControl: false,
+        fadeDuration: 180,
+        renderWorldCopies: false,
+      });
+    } catch (error) {
+      // MapLibre throws when WebGL is unavailable. Keep the page usable and explain why.
+      console.warn('[MapLibre] map could not start', error);
+      setMapUnavailable(true);
+      onMapReadyRef.current?.();
+      return;
+    }
 
     map.on('error', (e) => {
       const message = e?.error?.message ?? String(e);
@@ -597,6 +608,8 @@ export default function MapCanvas({
 
     map.on('load', () => {
       map.setProjection({ type: 'globe' });
+      // Start the compact attribution collapsed so it doesn't sit over the legend; the (i) button expands it.
+      containerRef.current?.querySelector?.('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
 
       maybeApplyAtmosphere(map, isLightTheme(theme));
       registerPlantIcon(map);
@@ -740,7 +753,23 @@ export default function MapCanvas({
 
   return (
     <div className="absolute inset-0 h-full w-full">
-      <div ref={containerRef} className="absolute inset-0 h-full w-full" />
+      <div ref={containerRef} className="absolute inset-0 h-full w-full" role="region" aria-label="Interactive map of African infrastructure" />
+      {mapUnavailable && (
+        <div className="absolute inset-0 z-[5] flex items-center justify-center p-6">
+          <div role="alert" className="max-w-md rounded-2xl border border-white/10 bg-olive-950/90 p-6 text-center shadow-2xl">
+            <h2 className="text-lg font-medium text-olive-50">The map couldn’t start in this browser</h2>
+            <p className="mt-3 text-sm leading-6 text-olive-200">
+              The atlas draws with WebGL, which is turned off or unavailable here. Turning on hardware
+              acceleration in your browser settings usually fixes it. The data itself is still available:
+            </p>
+            <p className="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm">
+              <a className="text-leaf-300 underline underline-offset-4" href="/datasets">Datasets</a>
+              <a className="text-leaf-300 underline underline-offset-4" href="/transition">Transition records</a>
+              <a className="text-leaf-300 underline underline-offset-4" href="/sources">Sources</a>
+            </p>
+          </div>
+        </div>
+      )}
 
       {transitionPopup && <TransitionPopup record={transitionPopup} onClose={() => setTransitionPopup(null)} />}
 
@@ -760,7 +789,7 @@ export default function MapCanvas({
                   >
                     {isDataCenter ? <Database size={11} /> : <Zap size={11} />}
                   </span>
-                  <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-slate-500">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-olive-400">
                     {isDataCenter ? 'Data center' : 'Power plant'}
                   </span>
                 </div>
@@ -774,14 +803,14 @@ export default function MapCanvas({
                       className="h-2 w-2 flex-shrink-0 rounded-full"
                       style={{ background: accentColor, boxShadow: `0 0 6px ${accentColor}` }}
                     />
-                    <span className="text-[12px] text-slate-400">{popup.fuel}</span>
+                    <span className="text-[12px] text-olive-300">{popup.fuel}</span>
                     {popup.renewable && (
-                      <span className="ml-1 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-emerald-300">
+                      <span className="ml-1 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
                         Renewable
                       </span>
                     )}
                     {popup.status && popup.status !== 'operating' && (
-                      <span className="rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-amber-300">
+                      <span className="rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-amber-300">
                         {popup.status}
                       </span>
                     )}
@@ -790,7 +819,7 @@ export default function MapCanvas({
 
                 {isDataCenter && popup.tier && (
                   <div className="mt-1.5">
-                    <span className="rounded-full bg-cyan-400/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-cyan-200">
+                    <span className="rounded-full bg-leaf-400/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-leaf-200">
                       {popup.tier}
                     </span>
                   </div>
@@ -799,7 +828,7 @@ export default function MapCanvas({
 
               <button
                 onClick={() => setPopup(null)}
-                className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-slate-500 transition hover:bg-white/10 hover:text-white"
+                className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-olive-400 transition hover:bg-white/10 hover:text-white"
                 aria-label="Close"
               >
                 <X size={12} />
@@ -837,10 +866,10 @@ export default function MapCanvas({
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-olive-400">
         {label}
       </p>
-      <p className="mt-0.5 truncate text-[12px] font-medium text-slate-200">{value}</p>
+      <p className="mt-0.5 truncate text-[12px] font-medium text-olive-100">{value}</p>
     </div>
   );
 }

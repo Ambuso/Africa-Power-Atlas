@@ -1,0 +1,66 @@
+/*
+ * MapKwetu design tokens.
+ *
+ * One palette for every route: a calm olive-charcoal ground, warm off-white ink
+ * and a sage-lime accent. Text tokens meet WCAG AA (4.5:1) on every surface
+ * token; --mk-ink-3 is the lowest-contrast text colour allowed.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces, darkest to lightest */
+  --mk-bg-sunken: #131411;
+  --mk-bg: #181a16;
+  --mk-surface: #1f221c;
+  --mk-surface-2: #262a22;
+  --mk-surface-3: #30362a;
+  --mk-overlay: rgba(24, 26, 22, 0.88);
+
+  /* Lines */
+  --mk-line: rgba(255, 255, 255, 0.08);
+  --mk-line-strong: rgba(255, 255, 255, 0.16);
+
+  /* Ink: 15.3, 10.2 and 6.7:1 on --mk-bg; 4.7:1 or better on --mk-surface-3 */
+  --mk-ink: #eef1e8;
+  --mk-ink-2: #c2c8b8;
+  --mk-ink-3: #9aa38e;
+
+  /* Accent */
+  --mk-accent: #c8dea7;
+  --mk-accent-strong: #d9edb2;
+  --mk-accent-soft: rgba(200, 222, 167, 0.08);
+  --mk-accent-line: rgba(200, 222, 167, 0.22);
+  --mk-on-accent: #1b2015;
+
+  /* Status */
+  --mk-ok: #b5d28f;
+  --mk-warn: #e2c58f;
+  --mk-warn-soft: rgba(226, 197, 143, 0.1);
+  --mk-danger: #eaa596;
+  --mk-danger-soft: rgba(234, 165, 150, 0.1);
+  --mk-info: #a9c7dc;
+  --mk-info-soft: rgba(169, 199, 220, 0.1);
+
+  --mk-focus: #d9edb2;
+
+  /* Type */
+  --mk-font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mk-font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+  --mk-text-2xs: 11px;
+  --mk-text-xs: 12px;
+  --mk-text-sm: 13px;
+  --mk-text-md: 15px;
+  --mk-text-lg: 17px;
+
+  /* Shape and layout */
+  --mk-radius-sm: 4px;
+  --mk-radius: 6px;
+  --mk-radius-lg: 10px;
+  --mk-header-h: 64px;
+  --mk-content: 1200px;
+  --mk-gutter: clamp(16px, 4vw, 40px);
+}
+
+@media (max-width: 760px) {
+  :root { --mk-header-h: 56px; }
+}

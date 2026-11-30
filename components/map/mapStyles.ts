@@ -915,11 +915,11 @@ export function maybeApplyAtmosphere(map: MapLibreMap, light = false) {
               'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 1, 7, 0],
             }
           : {
-              'sky-color': '#0a0f1d',
+              'sky-color': '#0f110d',
               'sky-horizon-blend': 0.5,
-              'horizon-color': '#1e3a5f',
+              'horizon-color': '#2c3527',
               'horizon-fog-blend': 0.6,
-              'fog-color': '#060912',
+              'fog-color': '#0c0e0a',
               'fog-ground-blend': 0.35,
               'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 1, 7, 0],
             },
