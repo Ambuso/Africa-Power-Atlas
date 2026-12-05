@@ -11,10 +11,12 @@ import TopBar from '@/components/topbar/TopBar';
 import MapLegend from '@/components/map/MapLegend';
 import StatsPanel from '@/components/panels/StatsPanel';
 import LoadingScreen from '@/components/map/LoadingScreen';
-import { loadAndPreparePowerGridData } from '@/components/map/dataPrep';
+import { loadAndPreparePowerGridData, loadWorldPlants, summarizePlants } from '@/components/map/dataPrep';
+import { DEFAULT_REGION, REGIONS, featureInRegion, regionById, type RegionId } from '@/lib/regions';
 import { ALL_AFRICAN_ISO2, featureMatchesCountries, resolveIso2 } from '@/lib/countries';
 import type {
   MapDataBundle,
+  PlantBundle,
   LayerVisibility,
   MapThemeKey,
   ViewMode,
@@ -66,10 +68,15 @@ export default function AtlasPage() {
   const [renewableOnly, setRenewableOnly] = useState(false);
   const [selectedFuels, setSelectedFuels] = useState<string[]>([]);
   const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
+  const [region, setRegion] = useState<RegionId>(DEFAULT_REGION);
+  const [worldPlants, setWorldPlants] = useState<PlantBundle | null>(null);
+  const [worldLoading, setWorldLoading] = useState(false);
 
   /* ─── effects ─── */
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const regionParam = params.get('region');
+    if (regionParam && REGIONS.some((r) => r.id === regionParam)) setRegion(regionParam as RegionId);
     const dataset = params.get('dataset');
     if (isTransitionDataset(dataset)) setVisibleLayers((current) => ({ ...current, plants: false, dataCenters: false, submarineCables: false, transmission: false, [dataset]: true }));
     const iso2 = resolveIso2(params.get('country'));
@@ -148,11 +155,51 @@ export default function AtlasPage() {
     setLoaderGone(true);
   }, []);
 
+  const handleRegionChange = useCallback((next: RegionId) => {
+    setRegion(next);
+    // The country picker is Africa-only; drop country filters when leaving Africa.
+    if (next !== 'africa') setSelectedCountries([]);
+    try {
+      const url = new URL(window.location.href);
+      if (next === DEFAULT_REGION) url.searchParams.delete('region');
+      else url.searchParams.set('region', next);
+      window.history.replaceState(null, '', url);
+    } catch { /* ignore */ }
+  }, []);
+
+  // The worldwide plants file is only fetched once someone leaves Africa.
+  useEffect(() => {
+    if (region === 'africa' || worldPlants || worldLoading) return;
+    setWorldLoading(true);
+    loadWorldPlants()
+      .then(setWorldPlants)
+      .catch((error: unknown) => {
+        setLoadError(error instanceof Error ? error.message : 'Unable to load world power plants.');
+      })
+      .finally(() => setWorldLoading(false));
+  }, [region, worldPlants, worldLoading]);
+
   /* ─── derived ─── */
+
+  /** Plants (and their stats) restricted to the selected region. */
+  const regionData = useMemo<Partial<MapDataBundle> | null>(() => {
+    const bundle = region !== 'africa' && worldPlants ? worldPlants : data?.plants;
+    if (!data || !bundle) return data;
+    const features = region === 'world'
+      ? bundle.plants.features
+      : bundle.plants.features.filter((f) => featureInRegion(f.properties as any, region));
+    return {
+      ...data,
+      plants: {
+        ...summarizePlants(features),
+        plants: { ...bundle.plants, features },
+      },
+    };
+  }, [data, region, worldPlants]);
 
   const visiblePlantCount = useMemo(() => {
     if (!visibleLayers.plants) return 0;
-    const plants = data?.plants?.plants?.features ?? [];
+    const plants = regionData?.plants?.plants?.features ?? [];
     return plants.filter((f) => {
       const renewable = f.properties?.renewable === true;
       const fuel = f.properties?.fuel;
@@ -161,10 +208,10 @@ export default function AtlasPage() {
       if (!featureMatchesCountries(f.properties as any, selectedCountries)) return false;
       return true;
     }).length;
-  }, [data, renewableOnly, selectedFuels, selectedCountries, visibleLayers.plants]);
+  }, [regionData, renewableOnly, selectedFuels, selectedCountries, visibleLayers.plants]);
 
-  const totalGW = data?.plants?.totalGW ?? '0.0';
-  const totalPlants = data?.plants?.totalPlants ?? 0;
+  const totalGW = regionData?.plants?.totalGW ?? '0.0';
+  const totalPlants = regionData?.plants?.totalPlants ?? 0;
 
   /* Loading is "truly ready" when BOTH data has arrived AND map has had
    * its first paint. This keeps the loader on screen through the most
@@ -184,7 +231,8 @@ export default function AtlasPage() {
         theme={theme}
         visibleLayers={visibleLayers}
         viewMode={viewMode}
-        data={data}
+        data={regionData}
+        regionBounds={regionById(region).bounds}
         selectedFuels={selectedFuels}
         renewableOnly={renewableOnly}
         selectedCountries={selectedCountries}
@@ -203,6 +251,8 @@ export default function AtlasPage() {
       )}
 
       <TopBar
+        region={region}
+        onRegionChange={handleRegionChange}
         selectedCountries={selectedCountries}
         onToggleCountry={handleToggleCountry}
         onSelectAllCountries={handleSelectAllCountries}
@@ -216,7 +266,7 @@ export default function AtlasPage() {
         totalGW={totalGW}
         totalPlants={totalPlants}
         visiblePlantCount={visiblePlantCount}
-        loading={loading}
+        loading={loading || worldLoading}
       />
 
       <LayerPanel
@@ -226,7 +276,7 @@ export default function AtlasPage() {
         onThemeChange={setTheme}
         visibility={visibleLayers}
         onVisibilityChange={handleVisibilityChange}
-        techStats={data?.plants?.techStats ?? []}
+        techStats={regionData?.plants?.techStats ?? []}
         renewableOnly={renewableOnly}
         onRenewableOnlyChange={setRenewableOnly}
         selectedFuels={selectedFuels}
@@ -238,8 +288,8 @@ export default function AtlasPage() {
       />
 
       <StatsPanel
-        countryStats={data?.plants?.countryStats ?? []}
-        techStats={data?.plants?.techStats ?? []}
+        countryStats={regionData?.plants?.countryStats ?? []}
+        techStats={regionData?.plants?.techStats ?? []}
         totalGW={totalGW}
         selectedCountries={selectedCountries}
         onCountryClick={handleToggleCountry}

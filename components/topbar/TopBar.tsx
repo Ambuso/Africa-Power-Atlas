@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import type { ViewMode } from '@/lib/types';
 import { AFRICAN_COUNTRIES } from '@/lib/countries';
+import { REGIONS, type RegionId } from '@/lib/regions';
 
 /* ─────────── view mode ─────────── */
 
@@ -27,6 +28,9 @@ const VIEW_MODES: { id: ViewMode; label: string; icon: React.ReactNode }[] = [
 /* ─────────── props ─────────── */
 
 interface Props {
+  region?: RegionId;
+  onRegionChange?: (r: RegionId) => void;
+
   selectedCountries: string[];
   onToggleCountry: (code: string) => void;
   onSelectAllCountries?: () => void;
@@ -51,6 +55,8 @@ interface Props {
 /* ─────────── component ─────────── */
 
 export default function TopBar({
+  region = 'africa',
+  onRegionChange,
   selectedCountries,
   onToggleCountry,
   onSelectAllCountries,
@@ -117,7 +123,28 @@ export default function TopBar({
           {/* ─── LEFT ─── */}
           <div className="flex min-w-0 items-center gap-4">
 
-            {/* Country picker */}
+            {/* Region picker */}
+            {onRegionChange && (
+              <label className="relative inline-flex items-center">
+                <span className="kw-sr-only">Region</span>
+                <select
+                  aria-label="Region"
+                  value={region}
+                  onChange={(e) => onRegionChange(e.target.value as RegionId)}
+                  className="appearance-none rounded-full border border-white/10 bg-white/[0.04] py-1.5 pl-3.5 pr-7 text-xs font-medium text-olive-100 transition hover:border-white/20 hover:bg-white/[0.07] focus:outline-none focus:ring-1 focus:ring-leaf-400/40"
+                >
+                  {REGIONS.map((r) => (
+                    <option key={r.id} value={r.id} className="bg-olive-950 text-olive-100">
+                      {r.label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={12} className="pointer-events-none absolute right-2.5 text-olive-400" />
+              </label>
+            )}
+
+            {/* Country picker (African countries) */}
+            {region === 'africa' && (
             <div className="relative" ref={menuRef}>
               <button
                 type="button"
@@ -209,6 +236,7 @@ export default function TopBar({
                 </div>
               )}
             </div>
+            )}
           </div>
 
           {/* ─── CENTER ─── */}

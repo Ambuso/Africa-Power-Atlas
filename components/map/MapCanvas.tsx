@@ -15,6 +15,7 @@
 
 'use client';
 
+import { DEFAULT_REGION, regionById } from '@/lib/regions';
 import {
   useCallback,
   useEffect,
@@ -101,6 +102,8 @@ interface Props {
   onMapReady?: () => void;
   focusRecord?: string;
   transitionStatus?: string;
+  /** [west, south, east, north] — the map flies here whenever it changes. */
+  regionBounds?: [number, number, number, number];
 }
 
 type PopupKind = 'plant' | 'datacenter';
@@ -146,6 +149,7 @@ export default function MapCanvas({
   onMapReady,
   focusRecord,
   transitionStatus = 'all',
+  regionBounds,
 }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -222,6 +226,20 @@ export default function MapCanvas({
       focusedRecordRef.current = identifier;
     }
   }, []);
+
+  /* ─ fly to the selected region (skip the first render: the map starts on Africa) ─ */
+  const regionKey = regionBounds?.join(',');
+  // The map opens on the default region (Africa); anything else is flown to once loaded.
+  const lastRegionKey = useRef<string | undefined>(regionById(DEFAULT_REGION).bounds.join(','));
+  const [mapLoaded, setMapLoaded] = useState(false);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapLoaded || !regionBounds || regionKey === lastRegionKey.current) return;
+    lastRegionKey.current = regionKey;
+    const [w, s, e, n] = regionBounds;
+    map.fitBounds([[w, s], [e, n]], { padding: 40, duration: 1200 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [regionKey, mapLoaded]);
 
   /* ─ refs that mirror state ─ */
   const dataRef = useRef(data);
@@ -624,6 +642,7 @@ export default function MapCanvas({
         installInteractions(map);
 
         onMapReadyRef.current?.();
+        setMapLoaded(true);
         requestAnimationFrame(() => lightUpAnimation(map));
       }, 60);
     });

@@ -154,3 +154,9 @@ export function nameFor(raw: unknown): string | null {
   if (!iso2) return null;
   return BY_ISO2.get(iso2)?.name ?? null;
 }
+/** Flag emoji for any ISO2 code (not just African ones), via regional-indicator letters. */
+export function flagFromIso2(iso2: unknown): string {
+  const s = String(iso2 ?? '').trim().toUpperCase();
+  if (!/^[A-Z]{2}$/.test(s)) return '🏳️';
+  return String.fromCodePoint(...[...s].map((ch) => 0x1f1e6 + ch.charCodeAt(0) - 65));
+}

@@ -42,6 +42,7 @@ export interface FuelStat {
 export interface CountryStat {
   country: string;
   iso3?: string;
+  iso2?: string;
   mw: number;
   gw: number;
   plantCount: number;
