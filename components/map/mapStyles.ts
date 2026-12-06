@@ -172,19 +172,13 @@ export function installMapDataLayers(map: MapLibreMap) {
       type: 'fill',
       source: SOURCE_IDS.waterStress,
       paint: {
-        'fill-color': [
-          'interpolate', ['linear'],
-          ['coalesce', ['to-number', ['get', 'stress']], 0],
-          0, '#0c4a6e',
-          0.5, '#3b82f6',
-          1, '#f59e0b',
-          2, '#dc2626',
-        ],
+        // WRI Aqueduct baseline water stress class colours, set per country by the data scripts.
+        'fill-color': ['coalesce', ['get', 'color'], '#94a3b8'],
         'fill-opacity': [
           'interpolate', ['linear'], ['zoom'],
-          2, 0.08,
-          5, 0.14,
-          8, 0.2,
+          2, ['case', ['==', ['get', 'stress_class'], 'Unknown'], 0.06, 0.42],
+          5, ['case', ['==', ['get', 'stress_class'], 'Unknown'], 0.06, 0.32],
+          8, ['case', ['==', ['get', 'stress_class'], 'Unknown'], 0.04, 0.22],
         ],
         'fill-outline-color': 'rgba(255,255,255,0.05)',
       },
