@@ -16,6 +16,7 @@ import { DEFAULT_REGION, REGIONS, featureInRegion, regionById, type RegionId } f
 import { ALL_AFRICAN_ISO2, featureMatchesCountries, resolveIso2 } from '@/lib/countries';
 import type {
   MapDataBundle,
+  PlantBundle,
   LayerVisibility,
   MapThemeKey,
   ViewMode,
