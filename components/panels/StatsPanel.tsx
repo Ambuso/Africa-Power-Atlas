@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { BarChart3, ChevronRight, Leaf, TrendingUp, X } from 'lucide-react';
 import type { CountryStat, FuelStat } from '@/lib/types';
 import { colorForFuel } from '@/components/map/fuelColors';
-import { flagFor, resolveIso2, nameFor } from '@/lib/countries';
+import { flagFor, flagFromIso2, resolveIso2, nameFor } from '@/lib/countries';
 
 /* ─────────── props ─────────── */
 
@@ -142,13 +142,13 @@ export default function StatsPanel({
               return (
                 <button
                   key={stat.country}
-                  onClick={() => onCountryClick?.(iso2 || stat.country)}
+                  onClick={() => { if (iso2) onCountryClick?.(iso2); }}
                   className={`flex w-full flex-col gap-1 rounded-lg px-1 py-1 text-left transition ${
                     isSelected ? 'bg-leaf-500/8 ring-1 ring-leaf-400/20' : 'hover:bg-white/[0.03]'
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    <span className="text-sm leading-none">{flagFor(stat.iso3 ?? stat.country)}</span>
+                    <span className="text-sm leading-none">{stat.iso2 ? flagFromIso2(stat.iso2) : flagFor(stat.iso3 ?? stat.country)}</span>
                     <span className="flex-1 truncate text-[11.5px] font-medium text-olive-100">
                       {displayName}
                     </span>

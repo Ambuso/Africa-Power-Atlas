@@ -100,3 +100,19 @@ test('plants publish before a slow grid layer completes and concurrent loads sha
   await Promise.all([first, second]);
   assert.equal(calls.length, 2);
 });
+
+test('summarizePlants recomputes totals for a subset of plants', async () => {
+  const { summarizePlants } = loadTypeScript('components/map/dataPrep.ts', {});
+  const features = [
+    { properties: { fuel: 'Solar', capacity_mw: 500, country: 'Kenya', iso2: 'KE', renewable: true } },
+    { properties: { fuel: 'Coal', capacity_mw: 1500, country: 'Germany', iso2: 'DE', renewable: false } },
+    { properties: { fuel: 'Solar', capacity_mw: 1000, country: 'Germany', iso2: 'DE', renewable: true } },
+  ];
+  const s = summarizePlants(features);
+  assert.equal(s.totalPlants, 3);
+  assert.equal(s.totalGW, '3.0');
+  assert.equal(s.countryStats[0].country, 'Germany');
+  assert.equal(s.countryStats[0].iso2, 'DE');
+  assert.equal(s.countryStats[0].renewableShare, 0.4);
+  assert.equal(s.techStats[0].fuel, 'Solar');
+});

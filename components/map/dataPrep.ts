@@ -164,21 +164,10 @@ export function preparePowerPlants(data: unknown): PlantBundle {
     };
   }
 
-  const capacities = rawFeatures.map((f: any) =>
-    Math.max(0, toNumber(f?.properties?.capacity_mw, 0)),
-  );
-  const maxMW = Math.max(1, ...capacities);
-
-  const fuelGroups = new Map<string, FuelStat>();
-  const countryGroups = new Map<
-    string,
-    {
-      mw: number;
-      plants: number;
-      renewableMW: number;
-      iso3?: string;
-    }
-  >();
+  let maxMW = 1;
+  for (const f of rawFeatures as any[]) {
+    maxMW = Math.max(maxMW, toNumber(f?.properties?.capacity_mw, 0));
+  }
 
   const processedFeatures = rawFeatures.map((f: any) => {
     const props = { ...(f?.properties || {}) };
@@ -196,39 +185,66 @@ export function preparePowerPlants(data: unknown): PlantBundle {
     const iso3 =
       String(props.iso3 || props.country_code || '').trim() || undefined;
 
-    const renewable = isRenewableFuel(fuel);
-    const color = colorForFuel(fuel);
-
     props.fuel = fuel;
-    props.renewable = renewable;
-    props.color = color;
+    props.renewable = isRenewableFuel(fuel);
+    props.color = colorForFuel(fuel);
     props.capacity_mw = capacityMW;
     props.country = country;
     if (iso3) props.iso3 = iso3;
     props.intensity = Number(Math.min(1, Math.pow(normalized, 0.6)).toFixed(3));
 
+    return { ...f, properties: props };
+  });
+
+  return {
+    plants: {
+      type: 'FeatureCollection',
+      features: processedFeatures,
+    } as PlantFeatureCollection,
+    ...summarizePlants(processedFeatures),
+  };
+}
+
+/** Worldwide plants (~35k, ~1 MB gzipped). Fetched only when a non-Africa region is chosen. */
+export const WORLD_PLANTS_URL = '/data/plants/world_power_plants.geojson';
+
+export async function loadWorldPlants(): Promise<PlantBundle> {
+  const res = await fetch(WORLD_PLANTS_URL);
+  if (!res.ok) throw new Error(`Unable to load world power plants (${res.status})`);
+  return preparePowerPlants(await res.json());
+}
+
+/** Totals, per-fuel and per-country stats for an already-prepared set of plants. */
+export function summarizePlants(features: readonly any[]): Omit<PlantBundle, 'plants'> {
+  const fuelGroups = new Map<string, FuelStat>();
+  const countryGroups = new Map<
+    string,
+    { mw: number; plants: number; renewableMW: number; iso3?: string; iso2?: string }
+  >();
+
+  for (const f of features) {
+    const props = f?.properties || {};
+    const fuel = String(props.fuel || 'Other');
+    const capacityMW = Math.max(0, toNumber(props.capacity_mw, 0));
+    const country = String(props.country || 'Unknown');
+    const iso3 = props.iso3 ? String(props.iso3) : undefined;
+    const iso2 = props.iso2 ? String(props.iso2) : undefined;
+
     if (!fuelGroups.has(fuel)) {
-      fuelGroups.set(fuel, { fuel, count: 0, mw: 0, color });
+      fuelGroups.set(fuel, { fuel, count: 0, mw: 0, color: props.color || colorForFuel(fuel) });
     }
     const fuelStat = fuelGroups.get(fuel)!;
     fuelStat.count += 1;
     fuelStat.mw += capacityMW;
 
-    const countryStat = countryGroups.get(country) ?? {
-      mw: 0,
-      plants: 0,
-      renewableMW: 0,
-      iso3,
-    };
-
+    const countryStat = countryGroups.get(country) ?? { mw: 0, plants: 0, renewableMW: 0, iso3, iso2 };
     countryStat.mw += capacityMW;
     countryStat.plants += 1;
-    if (renewable) countryStat.renewableMW += capacityMW;
+    if (props.renewable) countryStat.renewableMW += capacityMW;
     if (!countryStat.iso3 && iso3) countryStat.iso3 = iso3;
+    if (!countryStat.iso2 && iso2) countryStat.iso2 = iso2;
     countryGroups.set(country, countryStat);
-
-    return { ...f, properties: props };
-  });
+  }
 
   const totalMW = Array.from(fuelGroups.values()).reduce((sum, s) => sum + s.mw, 0);
 
@@ -245,6 +261,7 @@ export function preparePowerPlants(data: unknown): PlantBundle {
     .map(([country, s]) => ({
       country,
       iso3: s.iso3,
+      iso2: s.iso2,
       mw: s.mw,
       gw: Number((s.mw / 1000).toFixed(2)),
       plantCount: s.plants,
@@ -254,11 +271,7 @@ export function preparePowerPlants(data: unknown): PlantBundle {
     .sort((a, b) => b.mw - a.mw);
 
   return {
-    plants: {
-      type: 'FeatureCollection',
-      features: processedFeatures,
-    } as PlantFeatureCollection,
-    totalPlants: processedFeatures.length,
+    totalPlants: features.length,
     totalGW: (totalMW / 1000).toFixed(1),
     techStats,
     countryStats,
