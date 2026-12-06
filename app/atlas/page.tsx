@@ -11,12 +11,11 @@ import TopBar from '@/components/topbar/TopBar';
 import MapLegend from '@/components/map/MapLegend';
 import StatsPanel from '@/components/panels/StatsPanel';
 import LoadingScreen from '@/components/map/LoadingScreen';
-import { loadAndPreparePowerGridData, loadWorldPlants, summarizePlants } from '@/components/map/dataPrep';
+import { loadAndPreparePowerGridData, loadWorldLayers, summarizePlants, type WorldLayers } from '@/components/map/dataPrep';
 import { DEFAULT_REGION, REGIONS, featureInRegion, regionById, type RegionId } from '@/lib/regions';
 import { ALL_AFRICAN_ISO2, featureMatchesCountries, resolveIso2 } from '@/lib/countries';
 import type {
   MapDataBundle,
-  PlantBundle,
   LayerVisibility,
   MapThemeKey,
   ViewMode,
@@ -69,7 +68,7 @@ export default function AtlasPage() {
   const [selectedFuels, setSelectedFuels] = useState<string[]>([]);
   const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
   const [region, setRegion] = useState<RegionId>(DEFAULT_REGION);
-  const [worldPlants, setWorldPlants] = useState<PlantBundle | null>(null);
+  const [worldLayers, setWorldLayers] = useState<WorldLayers | null>(null);
   const [worldLoading, setWorldLoading] = useState(false);
 
   /* ─── effects ─── */
@@ -169,33 +168,36 @@ export default function AtlasPage() {
 
   // The worldwide plants file is only fetched once someone leaves Africa.
   useEffect(() => {
-    if (region === 'africa' || worldPlants || worldLoading) return;
+    if (region === 'africa' || worldLayers || worldLoading) return;
     setWorldLoading(true);
-    loadWorldPlants()
-      .then(setWorldPlants)
+    loadWorldLayers()
+      .then(setWorldLayers)
       .catch((error: unknown) => {
         setLoadError(error instanceof Error ? error.message : 'Unable to load world power plants.');
       })
       .finally(() => setWorldLoading(false));
-  }, [region, worldPlants, worldLoading]);
+  }, [region, worldLayers, worldLoading]);
 
   /* ─── derived ─── */
 
   /** Plants (and their stats) restricted to the selected region. */
   const regionData = useMemo<Partial<MapDataBundle> | null>(() => {
-    const bundle = region !== 'africa' && worldPlants ? worldPlants : data?.plants;
-    if (!data || !bundle) return data;
+    // Outside Africa, swap in the worldwide plants, cables, borders and water stress.
+    const world = region !== 'africa' ? worldLayers : null;
+    const base = world ? { ...data, ...world } : data;
+    const bundle = base?.plants;
+    if (!base || !bundle) return base;
     const features = region === 'world'
       ? bundle.plants.features
       : bundle.plants.features.filter((f) => featureInRegion(f.properties as any, region));
     return {
-      ...data,
+      ...base,
       plants: {
         ...summarizePlants(features),
         plants: { ...bundle.plants, features },
       },
     };
-  }, [data, region, worldPlants]);
+  }, [data, region, worldLayers]);
 
   const visiblePlantCount = useMemo(() => {
     if (!visibleLayers.plants) return 0;

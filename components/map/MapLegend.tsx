@@ -24,6 +24,14 @@ const VOLTAGE_LEGEND: { label: string; color: string }[] = [
   { label: '31–99 kV',   color: '#a78bfa' },
 ];
 
+const WATER_STRESS_LEGEND: { label: string; color: string }[] = [
+  { label: 'Low (<10%)', color: '#38bdf8' },
+  { label: 'Low–medium (10–20%)', color: '#22c55e' },
+  { label: 'Medium–high (20–40%)', color: '#facc15' },
+  { label: 'High (40–80%)', color: '#f97316' },
+  { label: 'Extremely high (>80%)', color: '#ef4444' },
+];
+
 const FUEL_ORDER: string[] = [
   'Solar', 'Wind', 'Hydro', 'Geothermal', 'Biomass',
   'Gas', 'Coal', 'Oil', 'Nuclear', 'Storage',
@@ -45,7 +53,8 @@ export default function MapLegend({ visibility }: Props) {
     visibility.submarineCables ||
     visibility.dataCenters ||
     visibility.substations ||
-    visibility.plannedUpgrades;
+    visibility.plannedUpgrades ||
+    visibility.waterStress;
 
   if (!anyVisible) return null;
 
@@ -124,6 +133,25 @@ export default function MapLegend({ visibility }: Props) {
                   />
                   <span className="text-[11px] text-olive-300">Fiber-optic</span>
                 </div>
+              </section>
+            )}
+
+            {visibility.waterStress && (
+              <section>
+                <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-olive-400">
+                  Water stress
+                </div>
+                <div className="space-y-1">
+                  {WATER_STRESS_LEGEND.map((w) => (
+                    <div key={w.label} className="flex items-center gap-2">
+                      <span className="h-2.5 w-4 flex-shrink-0 rounded-sm" style={{ background: w.color, opacity: 0.8 }} />
+                      <span className="text-[11px] text-olive-300">{w.label}</span>
+                    </div>
+                  ))}
+                </div>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-olive-400">
+                  WRI Aqueduct 4.0 baseline, area-weighted country average.
+                </p>
               </section>
             )}
 

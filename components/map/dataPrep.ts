@@ -205,13 +205,36 @@ export function preparePowerPlants(data: unknown): PlantBundle {
   };
 }
 
-/** Worldwide plants (~35k, ~1 MB gzipped). Fetched only when a non-Africa region is chosen. */
-export const WORLD_PLANTS_URL = '/data/plants/world_power_plants.geojson';
+/**
+ * Worldwide versions of the layers that have them. Fetched only when a
+ * non-Africa region is chosen, so the default Africa view stays light.
+ * Plants are ~35k features (~1 MB gzipped); the others are a few hundred KB.
+ */
+export const WORLD_LAYER_URLS = {
+  plants: '/data/plants/world_power_plants.geojson',
+  submarineCables: '/data/grid/world_submarine_cables.geojson',
+  waterStress: '/data/context/world_water_stress.geojson',
+  admin0: '/data/admin/world_admin0.geojson',
+} as const;
 
-export async function loadWorldPlants(): Promise<PlantBundle> {
-  const res = await fetch(WORLD_PLANTS_URL);
-  if (!res.ok) throw new Error(`Unable to load world power plants (${res.status})`);
-  return preparePowerPlants(await res.json());
+export type WorldLayers = Partial<Pick<MapDataBundle, keyof typeof WORLD_LAYER_URLS>>;
+
+export async function loadWorldLayers(): Promise<WorldLayers> {
+  const keys = Object.keys(WORLD_LAYER_URLS) as Array<keyof typeof WORLD_LAYER_URLS>;
+  const results = await Promise.allSettled(
+    keys.map(async (key) => {
+      const res = await fetch(WORLD_LAYER_URLS[key]);
+      if (!res.ok) throw new Error(`Unable to load world ${key} (${res.status})`);
+      return prepareLayer[key](await res.json()) as unknown;
+    }),
+  );
+  const out: Record<string, unknown> = {};
+  results.forEach((r, i) => {
+    if (r.status === 'fulfilled') out[keys[i]!] = r.value;
+    else console.warn('[dataPrep]', r.reason);
+  });
+  if (!out.plants) throw new Error('Unable to load world power plants.');
+  return out as WorldLayers;
 }
 
 /** Totals, per-fuel and per-country stats for an already-prepared set of plants. */
